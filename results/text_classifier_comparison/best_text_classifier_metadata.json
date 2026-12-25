@@ -1,0 +1,8 @@
+{
+    "best_classifier": "LinearSVM",
+    "final_decision_threshold": 0.22499999999999998,
+    "cv_balanced_accuracy": "0.5721 \u00b1 0.0896",
+    "cv_f1_score": "0.4666 \u00b1 0.0660",
+    "cv_roc_auc": "0.7008 \u00b1 0.1510",
+    "total_participants": 107
+}

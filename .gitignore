@@ -1,0 +1,35 @@
+# Python cache and virtual environments
+__pycache__/
+*.pyc
+venv/
+.venv/
+env/
+
+# Secrets
+.env
+
+# Large datasets, recordings & models
+dataset/
+data/
+*.wav
+*.mp3
+*.mp4
+*.avi
+*.csv
+*.zip
+*.pt
+*.pth
+*.safetensors
+*.joblib
+*.pkl
+*.npz
+
+# Temporary files
+.DS_Store
+Thumbs.db
+session_memory.json
+dataset/
+*.mp3
+*.csv
+*.pt
+.env
