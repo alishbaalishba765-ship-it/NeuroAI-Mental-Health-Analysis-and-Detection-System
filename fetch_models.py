@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 FILES = (
+    "best_text_classifier",
     "text_model",
     "text_vectorizer",
     "audio_model",
@@ -38,6 +39,8 @@ def prepare(folder: Path):
         allow_patterns=[*names.values(), "mental_bert/*"],
         max_workers=1,
     )
+    if (folder / names["best_text_classifier"]).is_file():
+        return
     if not (folder / names["text_model"]).is_file() and not (
         (folder / names["mental_bert_linear_head"]).is_file()
         and (folder / "mental_bert").is_dir()

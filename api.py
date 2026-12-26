@@ -65,7 +65,48 @@ def encoder():
     )
 
 
+@lru_cache(maxsize=1)
+def base_encoder():
+    from transformers import BertTokenizer, BertModel
+    path = os.getenv("BERT_DIR", "/opt/bert-base-uncased")
+    return (BertTokenizer.from_pretrained(path, local_files_only=True),
+            BertModel.from_pretrained(path, local_files_only=True,
+                                      use_safetensors=True).eval())
+
+
+def training_chunks(tok, text):
+    # src/create_text_chunks.py uses 384 tokens with a 64-token overlap.
+    ids = tok.encode(text, add_special_tokens=False)
+    if len(ids) <= 384:
+        yield text
+        return
+    for start in range(0, len(ids), 320):
+        yield tok.decode(ids[start:start+384], skip_special_tokens=True,
+                         clean_up_tokenization_spaces=True).strip()
+        if start + 384 >= len(ids):
+            break
+
+
+def bert_features(text):
+    # Match src/train_text_model_bert_embeddings.py: mean tokens then chunks.
+    import torch
+    tok, model = base_encoder()
+    rows = []
+    with torch.inference_mode():
+        for chunk in training_chunks(tok, text):
+            batch = tok([chunk], padding=True, truncation=True,
+                        max_length=256, return_tensors="pt")
+            hidden = model(**batch).last_hidden_state
+            mask = batch["attention_mask"].unsqueeze(-1).float()
+            pooled = (hidden * mask).sum(1) / mask.sum(1).clamp(min=1e-9)
+            rows.append(pooled.cpu().numpy())
+    return np.vstack(rows).mean(axis=0, keepdims=True)
+
+
 def text_probability(text):
+    if artifact("best_text_classifier").is_file():
+        clf = load(artifact("best_text_classifier"))
+        return probability(clf, bert_features(text))
     if artifact("text_model").exists():
         bundle = load(artifact("text_model"))
         clf = (
@@ -512,7 +553,7 @@ class Result(BaseModel):
 @app.get("/api/health")
 def health():
     return {
-        "text": artifact("text_model").exists()
+        "text": artifact("best_text_classifier").is_file() or artifact("text_model").exists()
         or (
             artifact("mental_bert_linear_head").exists()
             and (MODELS / "mental_bert").is_dir()
