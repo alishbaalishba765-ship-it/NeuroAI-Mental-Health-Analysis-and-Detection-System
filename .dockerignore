@@ -1,0 +1,15 @@
+**
+!api.py
+!fetch_models.py
+!requirements.txt
+!src/
+!src/*.py
+!frontend/
+!frontend/*.js
+!frontend/*.jsx
+!frontend/*.html
+!frontend/*.css
+!frontend/package*.json
+!frontend/public/
+!frontend/public/*.mp3
+!frontend/public/*.png
